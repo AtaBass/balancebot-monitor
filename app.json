@@ -6,7 +6,18 @@
     "version": "0.2.0",
     "orientation": "default",
     "userInterfaceStyle": "dark",
-    "plugins": ["expo-router", "expo-status-bar", "expo-asset"],
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-asset",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Robotun hareketini izlemek ve değerlendirmek için kamera erişimi gereklidir.",
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     },

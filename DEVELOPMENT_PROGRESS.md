@@ -41,3 +41,15 @@ Kaynaklar: [OpenCV kalibrasyon](https://docs.opencv.org/doc/doxygen/html/d4/d94/
 - Robot bağlantısı, veri alımı, son bildirilen hata, telefon Bluetooth durumu ve izin durumu ayrı gösterilir. Telefon durumu/izinler henüz sorgulanmadığından “Kontrol edilmedi” olarak belirtilir.
 - Bluetooth özelliklerine cihaz adı/kimliği, RSSI, servis yapılandırması ve veri içeriği eklendi. Donanımdan gelmeyen bilgiler “Veri yok” olarak gösterilir.
 - Batarya sekmesi eklenmedi; ayrı ekran ihtiyacı değerlendiriliyor.
+
+## 2026-11-30 — Bluetooth LE'den Wi-Fi (WebSocket) geçişi
+
+- Bağlantı sekmesi (`app/connection.tsx`) ve `Icon.tsx` Bluetooth LE yer tutucusundan ESP32 Wi-Fi WebSocket (`ws://192.168.4.1:81/telemetry`) bağlantı arayüzüne geçirildi.
+- `WifiTelemetryProvider` (`src/services/telemetry/WifiTelemetryProvider.ts`) eklendi: salt okunur WebSocket bağlantısı, URL doğrulama (`ws://` / `wss://`), bağlantı zaman aşımı, otomatik yeniden bağlanma ve `isRobotTelemetry` doğrulaması uygular.
+- `monitorStore` ve `wifiSession.ts` üzerinden `1 Hz` telemetri akışı ile `2 saniye` üzeri kesinti takibi (`freshness`) bağlandı; bağlantı kesildiğinde veya kesinti oluştuğunda arayüzde açıkça gösterilir.
+- ESP32 tarafı için harici kütüphanesiz RFC 6455 WebSocket sunucusu (`Esp32WifiTelemetry.h`) eklendi; `CDTP_G84` SoftAP veya mevcut Wi-Fi arayüzü üzerinden `1 Hz` JSON (`timestamp`, `tiltAngleDeg`, `charging`, isteğe bağlı `batteryLevelPercent`) yayınlar.
+
+## 2026-11-30 — Kamera izni isteme akışı
+
+- `expo-camera` (~58.0.12) kuruldu ve [app.json](app.json) içine Türkçe kamera erişim açıklaması eklendi.
+- [app/camera.tsx](app/camera.tsx) ekranı izin yoksa otomatik olarak kamera erişimi ister; reddedilirse yeniden isteme düğmesi, kalıcı olarak kapatıldıysa cihaz ayarlarını açma düğmesi ve izin verildiğinde canlı `CameraView` önizlemesi gösterir.

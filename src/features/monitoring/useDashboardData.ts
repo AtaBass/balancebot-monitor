@@ -5,10 +5,12 @@ export const monitorStore = createMonitorStore();
 export function useDashboardData() {
   const sample = useStore(monitorStore, (s) => s.latestTelemetry);
   const connection = useStore(monitorStore, (s) => s.connection);
+  const freshness = useStore(monitorStore, (s) => s.freshness);
   const current = connection === 'connected' ? sample : null;
   return {
     simulation: current?.source === 'simulation',
     telemetry: current?.data ?? null,
     connection,
+    freshness,
   };
 }

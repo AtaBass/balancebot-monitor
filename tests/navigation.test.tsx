@@ -28,6 +28,19 @@ jest.mock('../src/features/visualization/SceneCanvas', () => {
     ),
   };
 });
+jest.mock('expo-camera', () => {
+  const { View } =
+    jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    useCameraPermissions: () => [
+      { granted: false, canAskAgain: true },
+      jest.fn(async () => ({ granted: false, canAskAgain: true })),
+    ],
+    CameraView: (props: Record<string, unknown>) => (
+      <View testID="camera-view" {...props} />
+    ),
+  };
+});
 const routes = {
   _layout: Layout,
   index: Monitoring,
@@ -48,7 +61,7 @@ test('all five Turkish tabs navigate to their screens', async () => {
     [t.nav.camera, t.camera.title],
     [t.nav.tests, t.tests.title],
     [t.nav.reports, t.reports.title],
-    [t.nav.connection, t.bluetooth.title],
+    [t.nav.connection, t.wifi.title],
     [t.nav.monitor, t.nav.monitor],
   ] as const) {
     await fireEvent.press(screen.getByLabelText(label));

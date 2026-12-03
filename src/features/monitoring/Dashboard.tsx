@@ -51,7 +51,7 @@ export function Dashboard() {
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t.bluetooth.title}
+              accessibilityLabel={t.wifi.title}
               onPress={() => router.push('/connection')}
               style={{ minHeight: 48, justifyContent: 'center' }}
             >

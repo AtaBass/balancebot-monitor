@@ -14,7 +14,8 @@ export type IconName =
   | 'arrow'
   | 'robot';
 const paths: Record<IconName, string> = {
-  connection: 'M7 7l10 10-5 4V3l5 4L7 17',
+  connection:
+    'M2 9a15 15 0 0120 0 M5.5 12.5a10 10 0 0113 0 M9 16a5 5 0 016 0',
   monitor: 'M3 12h4l3-7 4 14 3-7h4',
   camera: 'M8 5l2-2h4l2 2h4v15H4V5h4',
   tests: 'M8 3h8v4H8z M6 5H4v16h16V5h-2 M8 12h8 M8 16h5',
@@ -52,6 +53,9 @@ export function Icon({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+        {name === 'connection' && (
+          <Circle cx={12} cy={19.5} r={1.25} fill={color} />
+        )}
         {name === 'camera' && (
           <Circle cx={12} cy={12} r={3} stroke={color} strokeWidth={1.6} />
         )}
