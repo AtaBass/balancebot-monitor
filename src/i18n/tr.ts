@@ -112,6 +112,14 @@ export const tr = {
     trendStart: 'Başlangıç',
     trendEnd: 'Son örnek',
   },
+  glove: {
+    title: 'Eldiven görünümü',
+    accessible: 'Eklemli 3B eldiven modeli',
+    fallback: 'Eldiven modeli görüntülenemiyor',
+    left: 'Eldiveni sola çevir',
+    right: 'Eldiveni sağa çevir',
+    waiting: 'Eldiven verisi bekleniyor. Gösterilen duruş ölçüm değildir.',
+  },
   robot: {
     hint: 'Sürükleyerek döndürün',
     left: 'Modeli sola döndür',

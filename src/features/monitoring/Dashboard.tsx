@@ -68,7 +68,25 @@ export function Dashboard() {
             }}
           />
         </Card>
-        <View style={{ flex: wide ? 1 : undefined, minWidth: 0, gap: 20 }}>
+        <Card style={{ flex: wide ? 1 : undefined, minWidth: 0 }}>
+          <View style={ui.between}>
+            <Text style={ui.title}>{t.glove.title}</Text>
+            <Badge label={t.common.unavailable} muted />
+          </View>
+          <RobotVisualization
+            kind="glove"
+            state={{
+              tiltAngleDeg: null,
+              charging: null,
+              yawRad: null,
+              motion: 'unknown',
+              stale: true,
+            }}
+          />
+        </Card>
+      </View>
+      <View>
+        <View style={{ minWidth: 0, gap: 20 }}>
           <View style={styles.metrics}>
             <Metric
               icon="angle"

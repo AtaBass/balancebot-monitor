@@ -7,42 +7,54 @@ import type { RobotVisualizationState } from './contracts';
 import { strings as t } from '../../i18n';
 import { Button, ui } from '../../components/ui/Primitives';
 import { theme as th } from '../../theme/tokens';
-function Fallback() {
+function Fallback({ kind = 'robot' }: { kind?: 'robot' | 'glove' }) {
   return (
     <View
       style={styles.fallback}
       accessibilityRole="image"
-      accessibilityLabel={t.robot.fallback}
+      accessibilityLabel={
+        kind === 'glove' ? t.glove.fallback : t.robot.fallback
+      }
     >
-      <Svg width={150} height={180} viewBox="0 0 150 180">
-        <Rect x={39} y={50} width={72} height={85} rx={12} fill="#bfd3df" />
-        <Rect x={30} y={30} width={90} height={30} rx={5} fill="#70ddd0" />
-        <Circle cx={29} cy={139} r={20} fill="#526b80" />
-        <Circle cx={121} cy={139} r={20} fill="#526b80" />
-        <Line
-          x1={67}
-          y1={44}
-          x2={83}
-          y2={44}
-          stroke="#102a38"
-          strokeWidth={4}
-        />
-        <Line
-          x1={75}
-          y1={36}
-          x2={75}
-          y2={52}
-          stroke="#102a38"
-          strokeWidth={4}
-        />
-      </Svg>
+      {kind === 'robot' && (
+        <Svg width={150} height={180} viewBox="0 0 150 180">
+          <Rect
+            x={29}
+            y={30}
+            width={92}
+            height={110}
+            fill="none"
+            stroke="#8d9fae"
+            strokeWidth={5}
+          />
+          <Rect x={30} y={30} width={90} height={30} rx={5} fill="#70ddd0" />
+          <Circle cx={29} cy={139} r={20} fill="#526b80" />
+          <Circle cx={121} cy={139} r={20} fill="#526b80" />
+          <Line
+            x1={67}
+            y1={44}
+            x2={83}
+            y2={44}
+            stroke="#102a38"
+            strokeWidth={4}
+          />
+          <Line
+            x1={75}
+            y1={36}
+            x2={75}
+            y2={52}
+            stroke="#102a38"
+            strokeWidth={4}
+          />
+        </Svg>
+      )}
       <Text style={ui.body}>{t.robot.fallbackReason}</Text>
       <Text style={ui.label}>{t.robot.schematic}</Text>
     </View>
   );
 }
 class SceneBoundary extends Component<
-  { children: React.ReactNode; onFailure: () => void },
+  { children: React.ReactNode; onFailure: () => void; kind: 'robot' | 'glove' },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -53,13 +65,19 @@ class SceneBoundary extends Component<
     this.props.onFailure();
   }
   render() {
-    return this.state.failed ? <Fallback /> : this.props.children;
+    return this.state.failed ? (
+      <Fallback kind={this.props.kind} />
+    ) : (
+      this.props.children
+    );
   }
 }
 export function RobotVisualization({
   state,
+  kind = 'robot',
 }: {
   state: RobotVisualizationState;
+  kind?: 'robot' | 'glove';
 }) {
   const [viewRotation, setViewRotation] = useState(0);
   const [pan] = useState(() => {
@@ -90,15 +108,21 @@ export function RobotVisualization({
       <View
         style={styles.scene}
         {...(!failed ? pan.panHandlers : {})}
-        accessibilityLabel={t.robot.accessible}
-        testID="robot-viewport"
+        accessibilityLabel={
+          kind === 'glove' ? t.glove.accessible : t.robot.accessible
+        }
+        testID={`${kind}-viewport`}
       >
         {failed ? (
-          <Fallback />
+          <Fallback kind={kind} />
         ) : (
           focused && (
-            <SceneBoundary onFailure={() => setFailed(true)}>
-              <SceneCanvas state={state} viewRotation={viewRotation} />
+            <SceneBoundary kind={kind} onFailure={() => setFailed(true)}>
+              <SceneCanvas
+                kind={kind}
+                state={state}
+                viewRotation={viewRotation}
+              />
             </SceneBoundary>
           )
         )}
@@ -108,19 +132,23 @@ export function RobotVisualization({
           <Button
             secondary
             label="←"
-            accessibilityLabel={t.robot.left}
+            accessibilityLabel={kind === 'glove' ? t.glove.left : t.robot.left}
             onPress={() => setViewRotation((value) => value - 0.5)}
           />
           <Button
             secondary
             label="→"
-            accessibilityLabel={t.robot.right}
+            accessibilityLabel={
+              kind === 'glove' ? t.glove.right : t.robot.right
+            }
             onPress={() => setViewRotation((value) => value + 0.5)}
           />
         </View>
       )}
       {!failed && state.tiltAngleDeg === null && (
-        <Text style={ui.body}>{t.robot.waiting}</Text>
+        <Text style={ui.body}>
+          {kind === 'glove' ? t.glove.waiting : t.robot.waiting}
+        </Text>
       )}
     </View>
   );

@@ -21,8 +21,8 @@ jest.mock('../src/features/visualization/SceneCanvas', () => {
     jest.requireActual<typeof import('react-native')>('react-native');
   return {
     __esModule: true,
-    default: ({ state, viewRotation }: SceneProps) => (
-      <Text testID="scene-props">
+    default: ({ state, viewRotation, kind = 'robot' }: SceneProps) => (
+      <Text testID={`${kind}-scene-props`}>
         {JSON.stringify({ state, viewRotation })}
       </Text>
     ),
@@ -85,18 +85,18 @@ test('telemetry drives tilt and charging without manual status controls', async 
     }),
   );
   expect(screen.getByText('-12,0°')).toBeTruthy();
-  expect(screen.getByTestId('scene-props').props.children).toContain(
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
     '"tiltAngleDeg":-12',
   );
   await fireEvent.press(screen.getByRole('button', { name: t.robot.left }));
-  expect(screen.getByTestId('scene-props').props.children).toContain(
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
     '"viewRotation":-0.5',
   );
-  expect(screen.getByTestId('scene-props').props.children).toContain(
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
     '"tiltAngleDeg":-12',
   );
   await fireEvent.press(screen.getByRole('button', { name: t.robot.right }));
-  expect(screen.getByTestId('scene-props').props.children).toContain(
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
     '"viewRotation":0',
   );
   await act(() =>
@@ -109,7 +109,7 @@ test('telemetry drives tilt and charging without manual status controls', async 
       },
     }),
   );
-  expect(screen.getByTestId('scene-props').props.children).toContain(
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
     '"charging":true',
   );
   await act(() =>
@@ -117,10 +117,10 @@ test('telemetry drives tilt and charging without manual status controls', async 
       .getState()
       .accept({ type: 'connection', status: 'disconnected' }),
   );
-  expect(screen.getByTestId('scene-props').props.children).toContain(
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
     '"tiltAngleDeg":null',
   );
-  expect(screen.getByTestId('scene-props').props.children).toContain(
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
     '"charging":null',
   );
 });
@@ -140,5 +140,20 @@ test('disconnected dashboard has no invented readings or demo controls', async (
   expect(screen.getByText(t.monitor.noTelemetry)).toBeTruthy();
   expect(screen.getAllByText(t.connection.disconnected).length).toBeGreaterThan(
     0,
+  );
+});
+
+test('glove inspection is independent of robot telemetry and view angle', async () => {
+  await renderRouter(routes);
+  expect(screen.getByText(t.glove.waiting)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: t.glove.right }));
+  expect(screen.getByTestId('glove-scene-props').props.children).toContain(
+    '"viewRotation":0.5',
+  );
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
+    '"viewRotation":0',
+  );
+  expect(screen.getByTestId('glove-scene-props').props.children).toContain(
+    '"tiltAngleDeg":null',
   );
 });

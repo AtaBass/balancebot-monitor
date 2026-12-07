@@ -53,3 +53,17 @@ Kaynaklar: [OpenCV kalibrasyon](https://docs.opencv.org/doc/doxygen/html/d4/d94/
 
 - `expo-camera` (~58.0.12) kuruldu ve [app.json](app.json) içine Türkçe kamera erişim açıklaması eklendi.
 - [app/camera.tsx](app/camera.tsx) ekranı izin yoksa otomatik olarak kamera erişimi ister; reddedilirse yeniden isteme düğmesi, kalıcı olarak kapatıldıysa cihaz ayarlarını açma düğmesi ve izin verildiğinde canlı `CameraView` önizlemesi gösterir.
+
+## 2026-12-07 — Açık şasi ve eklemli eldiven görselleştirmesi
+
+- Robot, kullanıcı çizimine göre iki büyük mavi tekerlek, açık metal şasi ve üst taşıma bölmesiyle yeniden modellendi. Geometri temsili; fiziksel ölçüler henüz verilmedi.
+- İzleme ekranına ayrı, eklemli 3B eldiven eklendi. Bilek ve parmak açıları için sunum sözleşmesi hazır; gerçek eldiven verisi veya hareket sınıflandırması bağlanmadı.
+- Masaüstünde modeller yan yana, dar ekranlarda alt alta yerleşir. Her model bağımsız sürükleme ve yön düğmeleriyle incelenebilir. Otomatik veya sahte hareket yoktur.
+- Robot gövdesi tekerlek mili etrafında eğilir; donanımın eğim işareti ve eksen eşlemesi fiziksel entegrasyonda doğrulanacaktır.
+- TypeScript ve ESLint geçti; web export başarılı. Fiziksel cihaz ve tarayıcıda görsel çalışma bu değişiklik için doğrulanmadı.
+
+## 2026-12-07 — Yatay eldiven modeli
+
+- Eldivenin platformu kaldırıldı; nötr el formu yatay ve havada sabit duracak şekilde düzenlendi.
+- Avuç, bilek ve başparmak geometrisi referanslara göre yumuşatıldı; dört parmak üç, başparmak iki bölümlü modellendi.
+- Bilek dönüşü ile parmak bükülmesi ayrıdır. Parmak açıları isteğe bağlıdır; bilekteki IMU'nun parmak eklemlerini ölçtüğü varsayılmaz. Komut eşikleri veya sahte hareket eklenmedi.
