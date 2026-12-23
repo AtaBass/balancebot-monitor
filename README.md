@@ -1,6 +1,6 @@
 # BalanceBot Monitor
 
-Stage 1 foundation for **Two-Wheeled Indoor Patient Assistance Robot**, a
+Monitoring software for **Two-Wheeled Indoor Patient Assistance Robot**, a
 multidisciplinary engineering project at Yıldız Technical University.
 
 The Computer Engineering scope is mobile monitoring, smartphone-camera vision,
@@ -44,7 +44,7 @@ app/                         five tab routes and root layout
 src/components/layout/       reusable accessible placeholder screen
 src/theme/                   semantic design tokens
 src/models/                  telemetry, tracking and evaluation contracts
-src/services/telemetry/      provider interface and manual fixture adapter
+src/services/telemetry/      HTTP, WebSocket and manual fixture adapters
 src/stores/                  monitoring store factory and provider binding
 src/features/                tracking/evaluation/visualization boundaries
 assets/models/               Stage 2 model guidance
@@ -53,7 +53,7 @@ assets/models/               Stage 2 model guidance
 ```
 
 Routes depend on shared presentation. Providers normalize transport events into
-UI-independent contracts. The same Zustand binding accepts future BLE/Wi-Fi
+UI-independent contracts. The same Zustand binding accepts Wi-Fi and future BLE
 providers without screen or evaluation rewrites. Camera processing has its own
 boundary; image pixels cannot masquerade as physical distances. Visualization will
 consume derived state rather than owning a second telemetry store.
@@ -74,19 +74,29 @@ npx expo export --platform all
 Use `npm run format` to format sources. Tests live outside `app/`. See
 [verification](docs/verification.md) for actual execution results and runtime limits.
 
+## ESP32 field build
+
+For offline use, install the native build **before** switching Wi-Fi networks.
+The local Expo module in `modules/robot-udp` needs a new binary.
+With the corresponding native toolchain, connected device and signing configured, run
+`npx expo run:android --variant release --device` or
+`npx expo run:ios --configuration Release --device`.
+Expo Go and web previews cannot receive RBT1. See the
+[field checklist](docs/robot-wifi.md).
+
 ## Current limitations
 
-Only five themed, navigable placeholders are implemented. There are no fake charts,
-readings, inert test buttons, camera permissions or device control commands. The
-mock provider only accepts injected fixtures and is not automatically connected.
-The interruption policy is a tested pure function; the runtime watchdog is Stage 3.
-No BLE/Wi-Fi, continuous simulation, vision algorithm, distance estimation, evaluation
-engine, persistence, reports or 3D stack is implemented. Readonly results are contracts,
-not runtime immutable storage. Light mode is deferred.
+Connect the phone to Robot-ESP32, keep the Wi-Fi connection without internet, and
+choose Bağlantı → Robota bağlan. The default read-only endpoint is http://192.168.4.1/api.
+Use a rebuilt native app for the local network configuration. Browser access
+depends on firmware CORS and browser network policies. See the hardware contract.
+
+Camera preview and interactive models are present. Physical device compatibility,
+tracking, evaluation, persistence and reports still require work.
 
 ## Development stages and documentation
 
-1. Foundation, contracts, navigation and tooling — current.
+1. Foundation, contracts, navigation and tooling.
 2. Modern mobile UI and robot visualization.
 3. Simulated telemetry and data management.
 4. Camera-based detection.

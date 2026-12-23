@@ -1,11 +1,12 @@
 import { strings as t } from '../../i18n';
 import {
-  isRobotTelemetry,
+  INTERRUPTION_THRESHOLD_MS,
   type ConnectionStatus,
 } from '../../models/telemetry';
 import type { TelemetryEvent, TelemetryProvider } from './TelemetryProvider';
 
-export const DEFAULT_ESP32_SSID = 'CDTP_G84';
+import { parseSocketStatus } from './robotStatus';
+export const DEFAULT_ESP32_SSID = 'Robot-ESP32';
 export const DEFAULT_ESP32_HOST = '192.168.4.1';
 export const DEFAULT_ESP32_PORT = 81;
 export const DEFAULT_ESP32_PATH = '/telemetry';
@@ -75,6 +76,7 @@ export class WifiTelemetryProvider implements TelemetryProvider {
   private manualDisconnect = false;
   private socket: WebSocketLike | null = null;
   private connectTimer: ReturnType<typeof setTimeout> | null = null;
+  private dataTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<(event: TelemetryEvent) => void>();
 
@@ -144,7 +146,7 @@ export class WifiTelemetryProvider implements TelemetryProvider {
   }
 
   private openSocket(targetUrl: string, isReconnect: boolean): void {
-    this.clearConnectTimer();
+    this.clearTimers();
     this.detachAndCloseSocket();
     this.setStatus(isReconnect ? 'reconnecting' : 'connecting');
 
@@ -184,8 +186,10 @@ export class WifiTelemetryProvider implements TelemetryProvider {
       }
       this.clearConnectTimer();
       this.setStatus('connected');
+      this.armDataTimeout(socket);
     };
 
+    let lastUptime: number | undefined;
     socket.onmessage = (event) => {
       if (this.socket !== socket || this.disposed || this.manualDisconnect) {
         return;
@@ -201,15 +205,27 @@ export class WifiTelemetryProvider implements TelemetryProvider {
         this.emitInvalidTelemetry();
         return;
       }
-      if (!isRobotTelemetry(parsed)) {
+      const data = parseSocketStatus(parsed);
+      if (!data) {
         this.emitInvalidTelemetry();
         return;
       }
+      if (data.clock === 'uptime') {
+        if (data.timestamp === lastUptime) return;
+        lastUptime = data.timestamp ?? undefined;
+      }
+      this.armDataTimeout(socket);
       this.emit({
         type: 'sample',
         sample: {
-          data: { ...parsed },
-          source: this.source,
+          data,
+          source:
+            typeof parsed === 'object' &&
+            parsed !== null &&
+            'simulation' in parsed &&
+            parsed.simulation === true
+              ? 'simulation'
+              : this.source,
           receivedAtMs: this.now(),
         },
       });
@@ -229,7 +245,7 @@ export class WifiTelemetryProvider implements TelemetryProvider {
 
     socket.onclose = () => {
       if (this.socket !== socket) return;
-      this.clearConnectTimer();
+      this.clearTimers();
       this.socket = null;
       if (this.disposed || this.manualDisconnect) {
         if (this.status !== 'disconnected') {
@@ -295,7 +311,29 @@ export class WifiTelemetryProvider implements TelemetryProvider {
     }
   }
 
+  private armDataTimeout(socket: WebSocketLike): void {
+    if (this.dataTimer !== null) clearTimeout(this.dataTimer);
+    // Exactly 2 seconds is allowed; invalid frames never extend this deadline.
+    this.dataTimer = setTimeout(() => {
+      this.dataTimer = null;
+      if (this.socket !== socket || this.disposed || this.manualDisconnect)
+        return;
+      this.detachAndCloseSocket();
+      this.emit({
+        type: 'error',
+        code: 'WIFI_DATA_TIMEOUT',
+        message: t.errors.wifiDataTimeout,
+        recoverable: true,
+      });
+      this.handleTransportFailure();
+    }, INTERRUPTION_THRESHOLD_MS + 1);
+  }
+
   private clearTimers(): void {
+    if (this.dataTimer !== null) {
+      clearTimeout(this.dataTimer);
+      this.dataTimer = null;
+    }
     this.clearConnectTimer();
     this.clearReconnectTimer();
   }

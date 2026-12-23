@@ -68,16 +68,10 @@ test('Wi-Fi connection tab renders connect action and settings can be opened', a
   ).not.toBeDisabled();
   expect(screen.getByText(t.wifi.noPacket)).toBeTruthy();
   expect(screen.queryByText('%76')).toBeNull();
-  await fireEvent.press(
-    screen.getByRole('button', { name: t.wifi.settings }),
-  );
-  expect(
-    screen.getByRole('header', { name: t.wifi.settings }),
-  ).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: t.wifi.settings }));
+  expect(screen.getByRole('header', { name: t.wifi.settings })).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: t.common.close }));
-  expect(
-    screen.queryByRole('header', { name: t.wifi.settings }),
-  ).toBeNull();
+  expect(screen.queryByRole('header', { name: t.wifi.settings })).toBeNull();
 });
 
 test('connection details distinguish unavailable reception from disconnection', async () => {

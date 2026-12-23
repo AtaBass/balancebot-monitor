@@ -16,3 +16,9 @@ expo-env.d.ts
 # @end expo-cli
 # Local report rendering and temporary files
 tmp/
+!modules/robot-udp/android/
+!modules/robot-udp/ios/
+modules/robot-udp/android/build/
+!modules/robot-vision/android/
+!modules/robot-vision/ios/
+modules/robot-vision/android/build/

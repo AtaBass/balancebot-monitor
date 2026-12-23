@@ -23,7 +23,7 @@ export const ui = StyleSheet.create({
     color: th.colors.muted,
     fontSize: th.typography.caption,
     fontWeight: '500',
-    letterSpacing: 0.5,
+    letterSpacing: 0,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: th.spacing.md },
   between: {
@@ -99,7 +99,7 @@ export function Button({
       {icon && (
         <Icon
           name={icon}
-          color={secondary ? th.colors.text : th.colors.background}
+          color={secondary ? th.colors.text : th.colors.onAccent}
           size={18}
         />
       )}
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: th.colors.surface,
     borderWidth: 1,
-    borderColor: th.colors.border,
+    borderColor: 'transparent',
     borderRadius: th.radius.card,
     padding: th.spacing.lg,
     gap: th.spacing.md,
@@ -137,14 +137,14 @@ const styles = StyleSheet.create({
     height: 5,
     width: 5,
     borderRadius: 3,
-    backgroundColor: th.colors.accent,
+    backgroundColor: th.colors.highlight,
   },
-  badgeText: { fontSize: 11, fontWeight: '600', color: th.colors.accent },
+  badgeText: { fontSize: 12, fontWeight: '500', color: th.colors.highlight },
   button: {
     minHeight: th.layout.minimumTarget,
     paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderRadius: th.radius.sm,
+    paddingVertical: 7,
+    borderRadius: th.radius.pill,
     backgroundColor: th.colors.accent,
     flexDirection: 'row',
     justifyContent: 'center',
@@ -155,11 +155,11 @@ const styles = StyleSheet.create({
   secondary: {
     backgroundColor: th.colors.elevated,
     borderWidth: 1,
-    borderColor: th.colors.border,
+    borderColor: 'transparent',
   },
   buttonText: {
-    color: th.colors.background,
-    fontSize: 14,
+    color: th.colors.onAccent,
+    fontSize: 13,
     fontWeight: '600',
     flexShrink: 1,
   },
@@ -167,13 +167,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 16,
-    paddingVertical: 12,
+    paddingVertical: 7,
     borderBottomWidth: 1,
     borderBottomColor: th.colors.border,
   },
   value: {
     color: th.colors.text,
-    fontSize: 14,
+    fontSize: 13,
+    maxWidth: '58%',
     flexShrink: 1,
     textAlign: 'right',
   },

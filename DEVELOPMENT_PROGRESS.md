@@ -67,3 +67,68 @@ Kaynaklar: [OpenCV kalibrasyon](https://docs.opencv.org/doc/doxygen/html/d4/d94/
 - Eldivenin platformu kaldırıldı; nötr el formu yatay ve havada sabit duracak şekilde düzenlendi.
 - Avuç, bilek ve başparmak geometrisi referanslara göre yumuşatıldı; dört parmak üç, başparmak iki bölümlü modellendi.
 - Bilek dönüşü ile parmak bükülmesi ayrıdır. Parmak açıları isteğe bağlıdır; bilekteki IMU'nun parmak eklemlerini ölçtüğü varsayılmaz. Komut eşikleri veya sahte hareket eklenmedi.
+
+## 2026-12-08 — Wi-Fi veri güvenilirliği
+
+Branch: `fix/wifi-telemetry-reliability`.
+
+- Güncel olmayan telemetri izleme/bağlantı ekranlarından ve 3D model girdilerinden çıkarılır. Yeniden bağlantıda eski örnekler temizlenir; yeni paket beklenir.
+- WebSocket açıldıktan veya son geçerli paket alındıktan 2001 ms sonra veri yoksa soket kapatılır. Hatalı paketler süreyi uzatmaz. Varsayılan 2 saniye yeniden deneme gecikmesi korunur. Elle ayırma/dispose tüm zamanlayıcıları temizler.
+- Bağlantı ekranına geçerli paket sayısı ve son en fazla 10 paket aralığından ölçülen Hz eklendi. İki geçerli örnek olmadan veya veri güncel değilken sıklık gösterilmez; sayaçlar bağlantı başına sıfırlanır. Bu ölçüm donanım uygunluk onayı değildir.
+- Kesinti/yeniden bağlantı sırasında hata açıklaması izleme ekranında görünür; ilk geçerli pakette temizlenir.
+- Regresyon testleri: sessiz soket, hatalı paket akışı, 1 Hz akışı, yeniden bağlantıda veri temizliği, zamanlayıcı temizliği ve 3D modele eski veri aktarılmaması.
+- Gerçek robot/telefon, firmware paket uyumu ve arka plan çalışma davranışı henüz doğrulanmadı.
+
+## 2026-12-16 — Robot-ESP32 veri sözleşmesi
+
+Varsayılan kaynak 1 Hz GET /api oldu. Açılış süresi, z vektörü, motor ve sensör
+verileri ayrıştırılıyor. Sabit akü değeri yok sayılıyor. Önerilen v2 /durum
+ve WebSocket mesajları destekleniyor. Şarj, eldiven ve duruş alanları donanım
+gönderdiğinde kullanılacak. Fiziksel doğrulama, eksen kalibrasyonu ve UDP kaydı
+ayrı işler. Ayrıntılar docs/hardware-integration-contract.md dosyasında.
+
+## 2026-12-16 — Numaralı oturumlar, robot, el ve kamera takibi
+
+Her gerçek bağlantı ilk geçerli paketle ayrı kayıt açar. Yeniden bağlantı yeni
+numara alır. Loglar sekmesinde başlığa dokunarak paketleri inceleyin.
+El modeli sağlanan GLB dosyasını ve bilek yönelimini kullanır. Parmak iskeleti yoktur.
+
+[BB-01](docs/BB-01.svg) işaretini %100 ölçekte yazdırın. Üç büyük kareden ikisinin
+bulunduğu üst kenarı öne bakacak şekilde robotun üstünde, aks merkezinin üzerinde
+sabitleyin. Telefonu tepeden dik bakacak şekilde sabitleyin. Kamera sekmesinde
+beyaz boşluğu hariç tutarak ölçtüğünüz QR genişliğini mm cinsinden girin
+(varsayılan 84 mm). Ölçümü başlatın. Turuncu çizgi ön yönü gösterir.
+
+Web tarafında jsQR, mobilde Expo Camera QR tarayıcısı kullanılır. İşaret kaybı
+(1,25 saniye), belirgin perspektif bozulması ve %15 üzeri boyut değişimi
+ölçümü sıfırlar. Bunlar takip ayarlarıdır, görev geçme ölçütleri değildir.
+Ölçüm işaret merkezinin düzlemsel hareketini yaklaşık verir. Lens bozulması,
+robotun yerinde eğilmesi ve kamera hareketi düzeltilmez. Yeniden dengeleme
+sınıflandırması ve gerçek parkur doğrulaması yapılmadı. Kamera yalnızca sekme
+açıkken çalışır. Wi-Fi logları kamera gözlemlerinden bağımsızdır.
+
+## 2026-12-22 · Robot-ESP32
+
+- Added native RBT1 subscription, HTTP recovery-mode handling, per-session CSV pages and source-aware 3D pitch, yaw and wheel rotation. [Field checklist](docs/robot-wifi.md).
+- Repacked 169,653 field rows from six CSVs and checked all 32 columns against the decoder. Tested the Swift socket logic on macOS loopback and the web UI with HTTP fixtures derived from real rows.
+- Expo autolinking found both modules. Physical network routing, native builds, permission dialogs and actual sensor signs still require phone and ESP32 tests.
+
+## İşaretsiz kamera takibi
+
+- Kamera sekmesinde robotun koyu üst gövdesine dokunarak takibi başlatın. Açık renkli, düz bir zemin ve sabit, tepeden bakan kamera kullanın. Başlangıçta robotun önü ekranın üstüne bakmalı. Takip sırasında 180° yön belirsizliği önceki kareye göre çözülür.
+- Görüntüdeki uzun kenar robotun enini temsil eder. Çerçeve doğruysa tekerlekler hariç gövde genişliğini mm olarak girerek ölçümü başlatın. Kalibrasyon tek ölçeklidir. Perspektif, gölge, benzer koyu nesneler, ilaç kutusunun gövdeyi örtmesi ve hızlı dönüşler hata kaynağıdır. Kareye yakın veya ayırt edilemeyen gövdeler reddedilir. 1,25 saniye gözlem alınamazsa yeniden seçim gerekir.
+- Web sürümü video karelerini tarayıcıda işler. Mobilde RobotVision modülü için uygulamayı yeniden derleyin. Expo Go yalnızca kamera önizlemesini destekler. Mobil prototip görüntüleri diske kaydetmeden sırayla örnekler. Kare hızı, kadraj uyumu ve performans fiziksel cihazda doğrulanmalıdır.
+- Yapay web kamerasında seçim, ölçek, öteleme, dönüş ve takip kaybı sınandı. Gerçek robot üzerinde ölçüm doğruluğu henüz belirlenmedi.
+
+## 2026-12-22 — İzleme arayüzü
+
+- Açık tema, gri paneller ve siyah seçim düğmeleri tüm sekmelere uygulandı. Geniş ekranda üst menü, telefonda alt menü kullanılıyor.
+- Eğim, hız, yön ve şarj kartları veri yokken çizgi gösteriyor. Simülasyon etiketi, denge uyarıları ve model döndürme kontrolleri korundu.
+
+## 2026-12-23 — QR kodsuz otomatik kamera takibi
+
+- Kamera izni verildiğinde uygulama siyah gövdeyi ve yakınındaki bir veya iki sarı tekerleği arar. İki tutarlı kareden sonra takip başlar. Benzer adaylarda gövdeye dokunarak seçim yapılabilir.
+- Eğik ve yan görünümler için döndürülmüş gövde çerçevesi ve görünüyorsa tekerlek ekseni kullanılır. Sarı halkalar tekerlek adaylarıdır. Sabit kamerada hareket ve dönüş görüntü düzleminde tahmin edilir. Ön ve arka simetrisini çözmek için “Ön yönü seç” düğmesinden sonra robotun ön tarafına dokunulur.
+- Takip kaybında eski ölçümler gizlenir. 1,25 saniye sonra ölçek ve yön sıfırlanır, tüm karede yeniden arama başlar. Takip için fiziksel ölçek gerekmez. Tek genişliğe dayalı mesafe tahmini yalnızca yaklaşık üstten görünüm içindir.
+- Web ve yerel uygulama aynı renk sınıflandırmasını kullanır. RobotVision modülü değiştiği için Android ve iOS uygulamaları yeniden derlenmelidir. Expo Go bu özel modülü içermez.
+- Gerçek robotla farklı mesafe, kamera eğimi, arka plan ve aydınlatmalarda doğrulama bekleniyor. Tekerlekler görünmüyorsa otomatik ilk tespit yapılamayabilir. Görüntüdeki dönüş açısı zemindeki fiziksel açı olarak kullanılamaz.

@@ -42,7 +42,9 @@ test('auto-requests camera permission once when missing and supports manual retr
   expect(mockRequestPermission).toHaveBeenCalledTimes(1);
   expect(screen.getByText(t.camera.permissionRequired)).toBeTruthy();
 
-  const button = screen.getByRole('button', { name: t.camera.requestPermission });
+  const button = screen.getByRole('button', {
+    name: t.camera.requestPermission,
+  });
   await fireEvent.press(button);
   expect(mockRequestPermission).toHaveBeenCalledTimes(2);
 });

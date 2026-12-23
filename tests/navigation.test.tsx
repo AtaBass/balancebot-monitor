@@ -1,3 +1,4 @@
+import Logs from '../app/logs';
 import { monitorStore } from '../src/features/monitoring/useDashboardData';
 import { jest, test, expect, beforeEach } from '@jest/globals';
 import {
@@ -49,12 +50,13 @@ const routes = {
   reports: Reports,
   settings: Settings,
   connection: Connection,
+  logs: Logs,
 };
 beforeEach(() => {
   usePresentationStore.setState({ selectedTask: null });
   monitorStore.getState().reset();
 });
-test('all five Turkish tabs navigate to their screens', async () => {
+test('all six Turkish tabs navigate to their screens', async () => {
   await renderRouter(routes);
   expect(screen.getByRole('header', { name: t.nav.monitor })).toBeTruthy();
   for (const [label, title] of [
@@ -62,6 +64,7 @@ test('all five Turkish tabs navigate to their screens', async () => {
     [t.nav.tests, t.tests.title],
     [t.nav.reports, t.reports.title],
     [t.nav.connection, t.wifi.title],
+    [t.nav.logs, t.logs.title],
     [t.nav.monitor, t.nav.monitor],
   ] as const) {
     await fireEvent.press(screen.getByLabelText(label));
@@ -156,4 +159,37 @@ test('glove inspection is independent of robot telemetry and view angle', async 
   expect(screen.getByTestId('glove-scene-props').props.children).toContain(
     '"tiltAngleDeg":null',
   );
+});
+
+test('interrupted measurements are hidden from dashboard and 3D model until fresh data arrives', async () => {
+  monitorStore.getState().accept({ type: 'connection', status: 'connected' });
+  monitorStore.getState().accept({
+    type: 'sample',
+    sample: {
+      source: 'wifi',
+      receivedAtMs: 1000,
+      data: { timestamp: 1000, tiltAngleDeg: 17, charging: true },
+    },
+  });
+  await renderRouter(routes);
+  expect(screen.getByText('17,0°')).toBeTruthy();
+  await act(() => monitorStore.getState().refreshFreshness(3001));
+  expect(screen.queryByText('17,0°')).toBeNull();
+  expect(screen.getByText(t.wifi.interrupted)).toBeTruthy();
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
+    '"tiltAngleDeg":null',
+  );
+  expect(screen.getByTestId('robot-scene-props').props.children).toContain(
+    '"charging":null',
+  );
+  await act(() =>
+    monitorStore
+      .getState()
+      .accept({ type: 'connection', status: 'reconnecting' }),
+  );
+  await act(() =>
+    monitorStore.getState().accept({ type: 'connection', status: 'connected' }),
+  );
+  expect(screen.getByText(t.wifi.waitingPacket)).toBeTruthy();
+  expect(screen.queryByText('17,0°')).toBeNull();
 });

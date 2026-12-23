@@ -1,4 +1,5 @@
 export type MotionState =
+  | 'moving'
   | 'stationary'
   | 'moving-forward'
   | 'moving-backward'

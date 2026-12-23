@@ -1,11 +1,12 @@
+import type { GlovePose } from './GloveModel';
 import { Component, type ErrorInfo, useState, useCallback } from 'react';
-import { PanResponder, StyleSheet, Text, View } from 'react-native';
+import { Pressable, PanResponder, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import Svg, { Circle, Rect, Line } from 'react-native-svg';
 import SceneCanvas from './SceneCanvas';
 import type { RobotVisualizationState } from './contracts';
 import { strings as t } from '../../i18n';
-import { Button, ui } from '../../components/ui/Primitives';
+import { ui } from '../../components/ui/Primitives';
 import { theme as th } from '../../theme/tokens';
 function Fallback({ kind = 'robot' }: { kind?: 'robot' | 'glove' }) {
   return (
@@ -75,10 +76,15 @@ class SceneBoundary extends Component<
 export function RobotVisualization({
   state,
   kind = 'robot',
+  caption,
+  glovePose,
 }: {
+  caption?: React.ReactNode;
+  glovePose?: GlovePose | undefined;
   state: RobotVisualizationState;
   kind?: 'robot' | 'glove';
 }) {
+  const [sceneWidth, setSceneWidth] = useState(280);
   const [viewRotation, setViewRotation] = useState(0);
   const [pan] = useState(() => {
     let lastDx = 0;
@@ -104,9 +110,10 @@ export function RobotVisualization({
     }, []),
   );
   return (
-    <View style={ui.stack}>
+    <View>
       <View
         style={styles.scene}
+        onLayout={({ nativeEvent }) => setSceneWidth(nativeEvent.layout.width)}
         {...(!failed ? pan.panHandlers : {})}
         accessibilityLabel={
           kind === 'glove' ? t.glove.accessible : t.robot.accessible
@@ -119,6 +126,8 @@ export function RobotVisualization({
           focused && (
             <SceneBoundary kind={kind} onFailure={() => setFailed(true)}>
               <SceneCanvas
+                {...(glovePose ? { glovePose } : {})}
+                sceneWidth={sceneWidth}
                 kind={kind}
                 state={state}
                 viewRotation={viewRotation}
@@ -129,36 +138,47 @@ export function RobotVisualization({
       </View>
       {!failed && (
         <View style={ui.row}>
-          <Button
-            secondary
-            label="←"
-            accessibilityLabel={kind === 'glove' ? t.glove.left : t.robot.left}
-            onPress={() => setViewRotation((value) => value - 0.5)}
-          />
-          <Button
-            secondary
-            label="→"
-            accessibilityLabel={
-              kind === 'glove' ? t.glove.right : t.robot.right
-            }
-            onPress={() => setViewRotation((value) => value + 0.5)}
-          />
+          <View style={{ flex: 1 }}>
+            {caption}
+            {(kind === 'glove' ? !glovePose : state.tiltAngleDeg === null) && (
+              <Text style={ui.label}>
+                {kind === 'glove' ? t.glove.waiting : t.robot.waiting}
+              </Text>
+            )}
+          </View>
+          {([-1, 1] as const).map((direction) => (
+            <Pressable
+              key={direction}
+              accessibilityRole="button"
+              accessibilityLabel={
+                direction === 1 ? t[kind].right : t[kind].left
+              }
+              onPress={() => setViewRotation((v) => v + direction * 0.5)}
+              style={({ pressed }) => ({
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: pressed ? th.colors.border : th.colors.surface,
+              })}
+            >
+              <Text style={{ color: th.colors.text, fontSize: 19 }}>
+                {direction === 1 ? '→' : '←'}
+              </Text>
+            </Pressable>
+          ))}
         </View>
-      )}
-      {!failed && state.tiltAngleDeg === null && (
-        <Text style={ui.body}>
-          {kind === 'glove' ? t.glove.waiting : t.robot.waiting}
-        </Text>
       )}
     </View>
   );
 }
 const styles = StyleSheet.create({
   scene: {
-    height: 350,
+    height: 230,
     borderRadius: th.radius.card,
     overflow: 'hidden',
-    backgroundColor: '#0C1927',
+    backgroundColor: th.colors.modelPanel,
   },
   fallback: {
     flex: 1,

@@ -5,8 +5,22 @@
     "scheme": "balancebot",
     "version": "0.2.0",
     "orientation": "default",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Robotun yerel Wi-Fi ağından ölçümleri okumak için ağ erişimi gerekir.",
+        "NSAppTransportSecurity": {
+          "NSExceptionDomains": {
+            "192.168.4.1": {
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            }
+          }
+        }
+      },
+      "bundleIdentifier": "tr.edu.yildiz.balancebotmonitor"
+    },
     "plugins": [
+      "./plugins/robotNetwork.js",
       "expo-router",
       "expo-status-bar",
       "expo-asset",
@@ -14,6 +28,7 @@
         "expo-camera",
         {
           "cameraPermission": "Robotun hareketini izlemek ve değerlendirmek için kamera erişimi gereklidir.",
+          "barcodeScannerEnabled": false,
           "recordAudioAndroid": false
         }
       ]
@@ -23,6 +38,13 @@
     },
     "web": {
       "bundler": "metro"
+    },
+    "android": {
+      "package": "tr.edu.yildiz.balancebotmonitor",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_LOCAL_NETWORK"
+      ]
     }
   }
 }

@@ -16,6 +16,9 @@ interface MonitorState {
   connectedAtMs: number | null;
   freshness: TelemetryFreshness | null;
   error: string | null;
+  history: readonly number[];
+  receptionTimes: readonly number[];
+  receivedPacketCount: number;
   accept: (event: TelemetryEvent) => void;
   refreshFreshness: (nowMs?: number) => void;
   reset: () => void;
@@ -27,6 +30,9 @@ const initial = {
   connectedAtMs: null,
   freshness: null,
   error: null,
+  history: [],
+  receptionTimes: [] as readonly number[],
+  receivedPacketCount: 0,
 };
 
 export const createMonitorStore = (
@@ -36,7 +42,28 @@ export const createMonitorStore = (
     ...initial,
     accept: (event) => {
       if (event.type === 'sample') {
+        if (get().connection !== 'connected') return;
+        const pitch =
+          event.sample.data.status?.measuredPitch ??
+          event.sample.data.tiltAngleDeg;
+        const prev = get().latestTelemetry?.data;
+        const restart =
+          event.sample.source === 'simulation' &&
+          (get().freshness === 'interrupted' ||
+            prev?.status?.version !== event.sample.data.status?.version ||
+            (prev?.timestamp != null &&
+              event.sample.data.timestamp != null &&
+              event.sample.data.timestamp < prev.timestamp));
         set({
+          history:
+            pitch == null
+              ? []
+              : [...(restart ? [] : get().history.slice(-59)), pitch],
+          receptionTimes: [
+            ...get().receptionTimes,
+            event.sample.receivedAtMs,
+          ].slice(-11),
+          receivedPacketCount: get().receivedPacketCount + 1,
           latestTelemetry: event.sample,
           error: null,
           freshness: 'fresh',
@@ -46,12 +73,16 @@ export const createMonitorStore = (
       } else if (event.status === 'connected') {
         set({
           connection: 'connected',
+          latestTelemetry: null,
+          history: [],
+          receptionTimes: [],
+          receivedPacketCount: 0,
           connectedAtMs: now(),
           freshness: 'awaiting',
-          error: null,
         });
       } else if (event.status === 'disconnected') {
         set({
+          ...initial,
           connection: 'disconnected',
           latestTelemetry: null,
           connectedAtMs: null,
@@ -60,6 +91,10 @@ export const createMonitorStore = (
       } else {
         set({
           connection: event.status,
+          latestTelemetry: null,
+          history: [],
+          receptionTimes: [],
+          receivedPacketCount: 0,
           connectedAtMs: null,
           freshness: null,
         });

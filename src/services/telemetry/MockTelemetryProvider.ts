@@ -2,6 +2,7 @@ import { strings as t } from '../../i18n';
 import {
   isRobotTelemetry,
   type ConnectionStatus,
+  type RobotTelemetry,
 } from '../../models/telemetry';
 import type { TelemetryEvent, TelemetryProvider } from './TelemetryProvider';
 /** Manual fixture adapter only: no timer, generated values, or hardware access. */
@@ -43,6 +44,11 @@ export class MockTelemetryProvider implements TelemetryProvider {
       });
       return;
     }
+    this.pushNormalized(value);
+  }
+  pushNormalized(value: RobotTelemetry) {
+    this.assertActive();
+    if (this.status !== 'connected') throw new Error(t.errors.connectFirst);
     this.emit({
       type: 'sample',
       sample: {

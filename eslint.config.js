@@ -14,6 +14,8 @@ module.exports = defineConfig([
         {
           ignore: [
             'position',
+            'geometry',
+            'object',
             'scale',
             'args',
             'metalness',
@@ -27,5 +29,5 @@ module.exports = defineConfig([
       ],
     },
   },
-  { ignores: ['dist/*', 'coverage/*', '.expo/*'] },
+  { ignores: ['tmp/**', 'dist/*', 'coverage/*', '.expo/*'] },
 ]);

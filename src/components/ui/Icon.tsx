@@ -2,6 +2,10 @@ import { View, type ColorValue } from 'react-native';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { theme } from '../../theme/tokens';
 export type IconName =
+  | 'glove'
+  | 'clock'
+  | 'direction'
+  | 'logs'
   | 'connection'
   | 'monitor'
   | 'camera'
@@ -14,8 +18,12 @@ export type IconName =
   | 'arrow'
   | 'robot';
 const paths: Record<IconName, string> = {
-  connection:
-    'M2 9a15 15 0 0120 0 M5.5 12.5a10 10 0 0113 0 M9 16a5 5 0 016 0',
+  glove:
+    'M7 12V5a1.5 1.5 0 013 0v5-7a1.5 1.5 0 013 0v7-5a1.5 1.5 0 013 0v6-3a1.5 1.5 0 013 0v7a7 7 0 01-13 4l-4-7q0-3 3-1l2 3z',
+  clock: 'M12 3a9 9 0 100 18 9 9 0 000-18 M12 7v5l4 2',
+  direction: 'M3 10l18-7-7 18-3-8z',
+  logs: 'M3 5h2 M9 5h12 M3 12h2 M9 12h12 M3 19h2 M9 19h12',
+  connection: 'M2 9a15 15 0 0120 0 M5.5 12.5a10 10 0 0113 0 M9 16a5 5 0 016 0',
   monitor: 'M3 12h4l3-7 4 14 3-7h4',
   camera: 'M8 5l2-2h4l2 2h4v15H4V5h4',
   tests: 'M8 3h8v4H8z M6 5H4v16h16V5h-2 M8 12h8 M8 16h5',

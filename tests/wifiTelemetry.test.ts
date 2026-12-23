@@ -243,3 +243,90 @@ test('monitorStore tracks freshness and marks interruptions strictly after 2 sec
   store.getState().refreshFreshness(5501);
   expect(store.getState().freshness).toBe('interrupted');
 });
+
+test('silent open socket times out strictly after 2 seconds, invalid frames do not keep it alive', async () => {
+  jest.useFakeTimers();
+  const sockets: FakeWebSocket[] = [];
+  const provider = new WifiTelemetryProvider({
+    url: DEFAULT_ESP32_WS_URL,
+    reconnectDelayMs: 500,
+    webSocketFactory: (url) => {
+      const socket = new FakeWebSocket(url);
+      sockets.push(socket);
+      return socket;
+    },
+  });
+  const store = createMonitorStore();
+  bindTelemetry(provider, store);
+  await provider.connect();
+  const first = sockets[0]!;
+  first.open();
+  first.sendMessage(
+    JSON.stringify({ timestamp: 1, tiltAngleDeg: 12, charging: true }),
+  );
+  jest.advanceTimersByTime(1000);
+  first.sendMessage('bad JSON');
+  jest.advanceTimersByTime(1000);
+  expect(first.closed).toBe(false);
+  jest.advanceTimersByTime(1);
+  expect(first.closed).toBe(true);
+  expect(store.getState().connection).toBe('reconnecting');
+  expect(store.getState().latestTelemetry).toBeNull();
+  expect(store.getState().error).toBe(t.errors.wifiDataTimeout);
+  jest.advanceTimersByTime(500);
+  sockets[1]!.open();
+  expect(store.getState().freshness).toBe('awaiting');
+  expect(store.getState().latestTelemetry).toBeNull();
+  sockets[1]!.sendMessage(
+    JSON.stringify({ timestamp: 2, tiltAngleDeg: 3, charging: false }),
+  );
+  expect(store.getState().error).toBeNull();
+  expect(store.getState().freshness).toBe('fresh');
+  await provider.dispose();
+  expect(jest.getTimerCount()).toBe(0);
+});
+
+test('valid 1 Hz packets renew timeout and reception statistics reset between connections', async () => {
+  jest.useFakeTimers();
+  const socket = new FakeWebSocket(DEFAULT_ESP32_WS_URL);
+  const provider = new WifiTelemetryProvider({
+    url: DEFAULT_ESP32_WS_URL,
+    webSocketFactory: () => socket,
+  });
+  const store = createMonitorStore();
+  bindTelemetry(provider, store);
+  await provider.connect();
+  socket.open();
+  for (let i = 0; i < 15; i++) {
+    jest.advanceTimersByTime(1000);
+    socket.sendMessage(
+      JSON.stringify({ timestamp: i, tiltAngleDeg: 0, charging: false }),
+    );
+  }
+  expect(socket.closed).toBe(false);
+  expect(store.getState().receivedPacketCount).toBe(15);
+  const times = store.getState().receptionTimes;
+  expect(times).toHaveLength(11);
+  expect(times[10]! - times[0]!).toBe(10000);
+  await provider.disconnect();
+  expect(store.getState().receptionTimes).toEqual([]);
+  expect(store.getState().receivedPacketCount).toBe(0);
+  expect(jest.getTimerCount()).toBe(0);
+});
+
+test('missing first packet fails without retries when autoReconnect is disabled', async () => {
+  jest.useFakeTimers();
+  const socket = new FakeWebSocket(DEFAULT_ESP32_WS_URL);
+  const provider = new WifiTelemetryProvider({
+    url: DEFAULT_ESP32_WS_URL,
+    autoReconnect: false,
+    webSocketFactory: () => socket,
+  });
+  await provider.connect();
+  socket.open();
+  jest.advanceTimersByTime(2001);
+  expect(provider.getStatus()).toBe('error');
+  expect(socket.closed).toBe(true);
+  await provider.dispose();
+  expect(jest.getTimerCount()).toBe(0);
+});

@@ -1,44 +1,45 @@
-# Proposed hardware integration contract
+# Robot Wi-Fi monitoring · 2026-12-22
 
-Status: proposal pending agreement with the electronics/control teams. No physical
-hardware or specification PDF is available. The app monitors/evaluates; the glove
-remains the movement controller. No movement command API exists here.
+Source: team interface contract v0.1, sections 2 and 4. The monitor reads
+status only. Join Robot-ESP32 manually and keep Wi-Fi active without internet.
 
-| Field               | Requirement               | Unit / meaning                                                         |
-| ------------------- | ------------------------- | ---------------------------------------------------------------------- |
-| timestamp           | Required normalized field | Robot sample time, Unix epoch milliseconds; hardware clock mapping TBD |
-| tiltAngleDeg        | Required                  | Finite degrees; axis, sign and reference zero TBD                      |
-| charging            | Required                  | Boolean indicating charging; electrical criterion TBD                  |
-| batteryLevelPercent | Optional                  | Finite 0–100 percent; omit when unsupported                            |
+## Current firmware
 
-JSON is a candidate envelope, not a mandated wire format. Adapters translate BLE
-packets or Wi-Fi messages into these types, reject missing/nonfinite/wrong-type
-values, and attach source and phone monotonic receipt time. Do not substitute zero,
-false, or phone receipt time for missing robot fields. Do not infer battery state
-from charging. No sensor fields beyond the agreed telemetry are required.
+GET http://192.168.4.1/api once per second, no concurrent requests. The team
+allows faster polling, but 1 Hz matches the evaluation target. The app accepts
+HTTP(S) paths /api and /durum only. Do not configure redirects to command paths.
+No motor, balance, configuration or OTA requests. The separate 200 Hz UDP
+receiver runs in the local Expo module alongside HTTP for the default endpoint.
+See [field setup](robot-wifi.md). Mode-only responses can confirm reachability
+without a pose. A present but malformed z or t rejects the sample.
 
-Target update frequency is **1 Hz**. Valid telemetry missing for **more than 2 s**
-is an interruption even if the radio remains connected. Exactly 2 s does not yet
-exceed the requirement. Before the first packet, use connection time as watchdog
-anchor. Invalid packets do not reset it. Use monotonic phone time for elapsed
-intervals; wall-clock changes and robot-clock offsets must not mask outages.
+- t is unsigned 32-bit milliseconds since boot, never a calendar date. z must
+  contain six finite entries in order: signed travel (m), speed (m/s), pitch
+  (degrees, positive forward), pitch rate (degrees/s), yaw (degrees, positive
+  left), yaw rate (degrees/s). Travel is a robot estimate, independent of camera
+  measurements. hamW remains rad/s. Motor and encoder pairs are right then left.
+- vbat is fixed in the supplied logs. Only show positive voltage with
+  ayar.akuOlc and ads both enabled. Never infer charge from voltage. Missing charge stays unknown, so a valid pose alone cannot verify charging.
+- An unchanged uptime does not refresh HTTP data. A deadline of 2001 ms from
+  the first attempt or last valid sample cancels pending work, hides readings
+  and retries after 2 s. Manual disconnect cancels retries. Hz is computed from
+  the last up to 10 valid arrival intervals on the phone's monotonic clock.
+  Background scheduling and firmware clock synchronization remain unverified.
 
-Lifecycle: disconnected -> connecting -> connected; unexpected loss may enter
-reconnecting or error, followed by connected/disconnected. Provider methods are
-asynchronous; errors have code, message and recoverability. Subscribe before
-connect, unsubscribe on teardown, and dispose terminally. Mock connect/disconnect
-are idempotent. Future adapters must serialize concurrent lifecycle operations.
-The UI distinguishes transport state, stale sample and absence of any sample.
-Retained stale samples must be visibly marked and excluded from valid evaluation.
+## Proposed v2
 
-TBD: BLE versus Wi-Fi, device discovery/identity, UUIDs or endpoints, framing,
-packet size, authentication, encryption, sequence numbers, duplicate/out-of-order
-policy, robot clock synchronization, retries/backoff, disconnect timeout, supported
-OS versions, permissions, background suspension policy, tilt convention and
-charging semantics. Reconnect should not silently resume a test with an unrecorded
-data gap. Evaluation consequences of gaps must be agreed against the specification;
-Stage 1 does not invent automatic failure rules.
+Select http://192.168.4.1/durum or ws://192.168.4.1:81/ only after firmware
+support is confirmed. Both accept v=2, t_ms and durus.egim. Remaining fields
+are optional. Null measurements stay unavailable. Only SARJ_OLUYOR indicates
+charging. DOLU, YOK and HATA are distinct. Plug state alone is insufficient.
+A connected glove's q is interpreted as neutral-relative [w,x,y,z] in local
+model axes pending mounting calibration. No finger bend is inferred. Legacy
+WebSocket fixtures retain timestamp (epoch ms), tiltAngleDeg and charging.
 
-Stage 3 adds the watchdog and deterministic simulator; actual radio integration
-requires a separately agreed hardware milestone. This contract is independent of
-microcontroller vendor.
+## Device verification
+
+Rebuild native apps after configuration changes. Android permits cleartext for
+192.168.4.1 via the Expo plugin. iOS declares local network access. Expo Go
+does not apply project native plugins. Verify permissions, network routing,
+actual JSON, axis signs, cadence and disconnect/recovery on the target phone.
+Web preview requires compatible browser and ESP32 CORS policies.

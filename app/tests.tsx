@@ -22,7 +22,9 @@ export default function Tests() {
         <Text style={ui.label}>{t.tests.count}</Text>
         <Text style={ui.label}>{t.tests.unavailable}</Text>
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20 }}>
+      <View
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: th.spacing.md }}
+      >
         {tasks.map(([key, icon], index) => (
           <Card
             key={key}
@@ -34,14 +36,15 @@ export default function Tests() {
             }}
           >
             <View style={ui.between}>
-              <Icon name={icon} size={30} color={th.colors.accent} />
+              <Icon name={icon} size={24} color={th.colors.accent} />
               <Text style={ui.label}>0{index + 1}</Text>
             </View>
             <Text style={ui.title}>{t.tests.tasks[key].title}</Text>
             <Text style={ui.body}>{t.tests.tasks[key].description}</Text>
             <Button
               secondary
-              label={`${t.tests.tasks[key].title} · ${t.common.details}`}
+              label={t.common.details}
+              accessibilityLabel={`${t.tests.tasks[key].title} · ${t.common.details}`}
               onPress={() => select(key)}
               icon="arrow"
             />
