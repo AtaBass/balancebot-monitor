@@ -5,11 +5,14 @@ export interface Frame {
   height: number;
   pixels: ArrayLike<number>;
   yellow?: Uint8Array;
+  rgb?: Uint32Array;
+  jpeg?: string;
 }
 export interface PreviewProps {
   width: number;
   height: number;
   enabled: boolean;
+  recording?: boolean;
   onFrame: (frame: Frame) => void;
   onError: () => void;
   onUnavailable: () => void;
@@ -30,6 +33,7 @@ export function rgbFrame(
   data: ArrayLike<number>,
   rgba = false,
 ): Frame {
+  const rgb = new Uint32Array(width * height);
   const pixels = new Uint8Array(width * height),
     yellow = new Uint8Array(pixels.length);
   if (data.length !== pixels.length * (rgba ? 4 : 1))
@@ -39,6 +43,7 @@ export function rgbFrame(
     const r = rgba ? data[4 * i]! : c >> 16,
       g = rgba ? data[4 * i + 1]! : (c >> 8) & 255,
       b = rgba ? data[4 * i + 2]! : c & 255;
+    rgb[i] = (r << 16) | (g << 8) | b;
     pixels[i] = (r + 2 * g + b) >> 2;
     if (
       r > 85 &&
@@ -49,10 +54,17 @@ export function rgbFrame(
     )
       yellow[i] = 1;
   }
-  return { width, height, pixels, yellow };
+  return { width, height, pixels, yellow, rgb };
 }
 
-type Blob = Point & { area: number; span: number };
+type Blob = Point & {
+  area: number;
+  span: number;
+  bottom: number;
+  left: number;
+  right: number;
+  top: number;
+};
 type Body = Pose & {
   area: number;
   aspect: number;
@@ -127,7 +139,16 @@ function components(
         n >= width * height * 0.38 &&
         Math.max(width, height) <= 6 * Math.min(width, height)
       )
-        wheels.push({ x, y, area: n, span: Math.max(width, height) });
+        wheels.push({
+          x,
+          y,
+          bottom: ymax,
+          left: xmin,
+          right: xmax,
+          top: ymin,
+          area: n,
+          span: Math.max(width, height),
+        });
       continue;
     }
     if (n < 100 || n > w * h * 0.65) continue;

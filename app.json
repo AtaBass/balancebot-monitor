@@ -31,7 +31,9 @@
           "barcodeScannerEnabled": false,
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

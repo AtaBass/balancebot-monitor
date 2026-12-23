@@ -44,16 +44,29 @@ export function parseRobotStatus(input: unknown): RobotTelemetry | null {
         ((!z || timestamp === null) && !str(p.mod))
   )
     return null;
+  const check = object(p.dogrulama);
   const charge = v2 ? str(e.sarj_durum) : null;
   const level = v2 ? uint(e.aku_yuzde, 100) : null;
   const gloveConnected = v2 ? bool(g.bagli) : null;
   const q = gloveConnected ? vector(g.q, 4) : null;
   return {
+    ...(v2 && p.dogrulama
+      ? {
+          checks: {
+            boxDropped: bool(check.kutu_dustu),
+            floorContact: bool(check.govde_temasi),
+            assisted: bool(check.mudahale),
+            autonomous: bool(check.otonom),
+            docked: bool(check.yanasti),
+            wearable: bool(check.eldiven_komutu),
+          },
+        }
+      : {}),
     timestamp,
     clock: 'uptime',
     tiltAngleDeg,
     charging:
-      charge === 'SARJ_OLUYOR'
+      charge === 'SARJ_OLUYOR' || charge === 'SARJ' || charge === 'ŞARJ'
         ? true
         : charge === 'YOK' || charge === 'DOLU'
           ? false
@@ -78,7 +91,10 @@ export function parseRobotStatus(input: unknown): RobotTelemetry | null {
       pitchRate: num(v2 ? d.egim_hizi : z?.[3]),
       yawDeg: num(v2 ? d.yon : z?.[4]),
       yawRate: num(v2 ? d.yon_hizi : z?.[5]),
-      tilted: v2 ? null : flag(p.yatik),
+      tilted:
+        v2 && (d.durum === 'DUSTU' || d.durum === 'DÜŞTÜ')
+          ? true
+          : (bool(p.yatik) ?? flag(p.yatik)),
       rollDeg: v2 ? num(d.roll) : null,
       posture: v2 ? str(d.durum) : null,
       balanceMs: v2 ? uint(d.denge_sure_ms) : null,

@@ -45,6 +45,17 @@ export interface RobotStatus {
 }
 
 export interface RobotTelemetry {
+  readonly checks?: Partial<
+    Record<
+      | 'boxDropped'
+      | 'floorContact'
+      | 'assisted'
+      | 'autonomous'
+      | 'docked'
+      | 'wearable',
+      boolean | null
+    >
+  >;
   readonly timestamp: number | null;
   readonly tiltAngleDeg: number | null;
   readonly charging: boolean | null;

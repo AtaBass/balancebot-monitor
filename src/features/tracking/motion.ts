@@ -5,7 +5,12 @@ export type Pose = Point & {
   size: number;
   angle: number;
   points: Point[];
-  wheels?: Point[];
+  wheels?: (Point & {
+    bottom?: number;
+    left?: number;
+    right?: number;
+    top?: number;
+  })[];
   axisReliable?: boolean;
   headingOffset?: number | null | undefined;
 };

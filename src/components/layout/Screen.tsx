@@ -15,9 +15,11 @@ import { monitorStore } from '../../features/monitoring/useDashboardData';
 
 export function Screen({
   title,
+  scrollRef,
   children,
 }: {
   title: string;
+  scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>;
   children: React.ReactNode;
 }) {
   const { width } = useWindowDimensions();
@@ -34,6 +36,8 @@ export function Screen({
       edges={desktop ? ['left', 'right', 'bottom'] : ['top', 'left', 'right']}
     >
       <ScrollView
+        ref={scrollRef}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingHorizontal: width < 600 ? 12 : 20,
           paddingTop: desktop ? 0 : 14,

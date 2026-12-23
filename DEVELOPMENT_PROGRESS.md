@@ -132,3 +132,24 @@ açıkken çalışır. Wi-Fi logları kamera gözlemlerinden bağımsızdır.
 - Takip kaybında eski ölçümler gizlenir. 1,25 saniye sonra ölçek ve yön sıfırlanır, tüm karede yeniden arama başlar. Takip için fiziksel ölçek gerekmez. Tek genişliğe dayalı mesafe tahmini yalnızca yaklaşık üstten görünüm içindir.
 - Web ve yerel uygulama aynı renk sınıflandırmasını kullanır. RobotVision modülü değiştiği için Android ve iOS uygulamaları yeniden derlenmelidir. Expo Go bu özel modülü içermez.
 - Gerçek robotla farklı mesafe, kamera eğimi, arka plan ve aydınlatmalarda doğrulama bekleniyor. Tekerlekler görünmüyorsa otomatik ilk tespit yapılamayabilir. Görüntüdeki dönüş açısı zemindeki fiziksel açı olarak kullanılamaz.
+
+## Dört noktalı zemin kalibrasyonu ve tek robot takibi
+
+- Kamera ekranında Takip ve Kalibrasyon alt sekmeleri aynı önizlemeyi kullanır. Sarı kutu tek robotun gövdesini ve görünen tekerleklerini kapsar.
+- Sabit kamerada düz zemindeki dikdörtgeni sol üstten başlayarak saat yönünde işaretleyin. AB genişliğini ve AD uzunluğunu santimetre cinsinden girin. Kamera konumu veya yakınlaştırma değişirse işlemi tekrarlayın. Kamera ekranından çıkınca ya da görüntü boyutu değişince kalibrasyon silinir.
+- Perspektif dönüşümü sarı tekerlek bölgelerinin alt kenarlarını ayrı ayrı zemine taşır. İki noktanın ortasından yol, yer değiştirme, hız ve öteleme süresi, ekseninden net dönüş tahmin edilir. Son 240 rota noktası görüntülenir. Ölçüm iki tekerleğin aynı anda alan içinde görünmesini gerektirir. Ölçüm kesilirse kalibrasyon korunur ve sonraki geçerli konumdan yeni rota başlar.
+- Sarı alan lastik temas noktasına tam karşılık gelmeyebilir. Gerçek parkurda bilinen mesafelerde doğrulama yapılmadan bu tahminler deney başarı ölçütü olarak kullanılmamalıdır.
+
+## 2026-12-23 — Deney ekranı ve gözlem kayıtları
+
+- Testler ana sekmesinde görev seçimi, kamera, kalibrasyon ve telemetri aynı ekranda çalışır. Kamera sekmesi bağımsız takip içindir. Kamera görüntüsü 3B modele aktarılmaz.
+- Kamera gözlemleri telefonun monoton saatiyle en son geçerli telemetri örneğine bağlanır. Test sırasında sekmeden ayrılma deneyi keser. Tamamlanan veya kesilen oturumların zaman damgalı ölçümleri yerel Raporlar geçmişinde tutulur. Video dosyası oluşturulmaz.
+- Statik Denge için 30 saniye, Robot Yönlendirme için seçilen yönde 80–120 cm kontrol edilir. Bunlar kısmi değerlendirmelerdir. Kutu, zemin teması, istasyon ve otonom yaklaşma doğrulanmadan kesin başarı verilmez. Şarj ve Bütünleşik Görev ölçüm kaydı sağlar. Simülasyon raporları ayrıca işaretlenir.
+
+## 2026-12-23 — Görev değerlendirmesi ve kanıt arşivi
+
+- Dört görev aynı değerlendirme modülünü kullanıyor. Testler ekranındaki iki prova akışı, gerçek oturum oluşturmadan başarı ve ihlal örneklerini çalıştırıyor.
+- Kutu şablonu, hedef ve istasyon seçimi, hedefte bekleme, şarj geçişi ve eksik kanıt durumları eklendi. Koşulların tamamı doğrulanamıyorsa kesin başarı üretilmiyor.
+- Zaman damgalı JPEG kareleri ve ölçümler yerel kayda ekleniyor. Raporlar açılırken bütünlük kontrol ediliyor. PDF özeti ve CSV çıktısı eklendi.
+- 86 otomatik test geçti. Chromium sanal kamerasında erken bitirme, geçmişi yeniden açma, kareler, CSV, yazdırma görünümü ve değiştirilmiş kayıt reddi sınandı. Üç platformun Expo paketleri üretildi. Yerel derleme ve fiziksel doğrulama bekleniyor.
+- [Kullanım ve henüz doğrulanmamış donanım alanları](docs/deneyler.md)

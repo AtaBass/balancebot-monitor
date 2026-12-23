@@ -6,6 +6,7 @@ export default function Preview({
   width,
   height,
   enabled,
+  recording,
 }: PreviewProps) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -49,6 +50,7 @@ export default function Preview({
     const size = frameSize(width, height);
     canvas.width = size.width;
     canvas.height = size.height;
+    let captured = -Infinity;
     let lastFrame = -1;
     const timer = setInterval(() => {
       if (video.readyState < 2 || !video.videoWidth || !video.videoHeight)
@@ -71,10 +73,15 @@ export default function Preview({
         h,
       );
       const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      onFrame(rgbFrame(size.width, size.height, rgba, true));
+      const image = rgbFrame(size.width, size.height, rgba, true);
+      if (recording && performance.now() - captured >= 240) {
+        image.jpeg = canvas.toDataURL('image/jpeg', 0.72);
+        captured = performance.now();
+      }
+      onFrame(image);
     }, 100);
     return () => clearInterval(timer);
-  }, [width, height, enabled, onError, onFrame]);
+  }, [width, height, enabled, recording, onError, onFrame]);
   return (
     <video
       muted

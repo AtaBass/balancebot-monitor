@@ -1,6 +1,10 @@
+import { useState } from 'react';
+import { rehearse } from '../src/features/evaluation/rehearsal';
+import { outcome } from '../src/features/evaluation/output';
 import { Text, View, useWindowDimensions } from 'react-native';
 import { Screen } from '../src/components/layout/Screen';
-import { Badge, Button, Card, ui } from '../src/components/ui/Primitives';
+import { CameraWorkspace } from '../src/features/tracking/CameraWorkspace';
+import { Button, Card, ui } from '../src/components/ui/Primitives';
 import { Icon, type IconName } from '../src/components/ui/Icon';
 import { strings as t } from '../src/i18n';
 import { theme as th } from '../src/theme/tokens';
@@ -13,14 +17,17 @@ const tasks: readonly [EvaluationTask, IconName][] = [
   ['integrated-task', 'robot'],
 ];
 export default function Tests() {
+  const [practice, setPractice] = useState<ReturnType<typeof rehearse>[]>([]);
   const width = useWindowDimensions().width;
   const selected = usePresentationStore((s) => s.selectedTask);
   const select = usePresentationStore((s) => s.selectTask);
+  if (selected)
+    return <CameraWorkspace task={selected} onClose={() => select(null)} />;
   return (
     <Screen title={t.tests.title}>
       <View style={ui.between}>
         <Text style={ui.label}>{t.tests.count}</Text>
-        <Text style={ui.label}>{t.tests.unavailable}</Text>
+        <Text style={ui.label}>{t.tests.setup}</Text>
       </View>
       <View
         style={{ flexDirection: 'row', flexWrap: 'wrap', gap: th.spacing.md }}
@@ -32,7 +39,6 @@ export default function Tests() {
               flexBasis: width >= 800 ? '47%' : '100%',
               flexGrow: 1,
               minWidth: 0,
-              ...(key === selected ? { borderColor: th.colors.accent } : {}),
             }}
           >
             <View style={ui.between}>
@@ -51,27 +57,32 @@ export default function Tests() {
           </Card>
         ))}
       </View>
-      {selected && (
-        <Card>
-          <View style={ui.between}>
-            <Badge label={t.tests.selected} />
+      <Card>
+        <Text style={ui.title}>
+          {t.tests.rehearse} · {t.common.simulation}
+        </Text>
+        <Text style={ui.body}>{t.tests.rehearsalHint}</Text>
+        <View style={ui.between}>
+          {[false, true].map((fault) => (
             <Button
+              key={String(fault)}
               secondary
-              label={t.common.close}
-              onPress={() => select(null)}
+              label={fault ? t.tests.fault : t.tests.normal}
+              onPress={() =>
+                setPractice(tasks.map(([task]) => rehearse(task, fault)))
+              }
             />
+          ))}
+        </View>
+        {practice.map((r) => (
+          <View key={r.task}>
+            <Text style={ui.body}>
+              {t.tests.tasks[r.task].title} · {outcome(r)}
+            </Text>
+            <Text style={ui.label}>{t.tests.reasons[r.reason]}</Text>
           </View>
-          <Text accessibilityRole="header" style={ui.title}>
-            {t.tests.tasks[selected].title}
-          </Text>
-          <Text style={ui.body}>{t.tests.tasks[selected].detail}</Text>
-          <Text style={ui.label}>{t.tests.noRecord}</Text>
-          <Button label={t.tests.start} disabled />
-          <Text accessibilityLiveRegion="polite" style={ui.body}>
-            {t.tests.unavailable}
-          </Text>
-        </Card>
-      )}
+        ))}
+      </Card>
     </Screen>
   );
 }

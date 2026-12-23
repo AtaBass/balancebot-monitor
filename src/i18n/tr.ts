@@ -275,8 +275,39 @@ export const tr = {
     trackingPending:
       'Kamerayı sabit tutun. Siyah gövde ve sarı tekerlekler aranıyor. Gerekirse gövdeye dokunun.',
     select: 'Robotun gövdesini seç',
-    following:
-      'Turkuaz çerçeve gövdeyi, sarı halkalar algılanan tekerlekleri gösterir.',
+    followTab: 'Takip',
+    floor: 'Test alanı',
+    corners: ['A · Sol üst', 'B · Sağ üst', 'C · Sağ alt', 'D · Sol alt'],
+    guide:
+      'Zeminde ölçülerini bildiğiniz bir dikdörtgen seçin. Kamerayı sabitleyin ve köşelere sırayla dokunun.',
+    verify: 'Köşeleri ve ölçüleri kontrol edin.',
+    undo: 'Son noktayı geri al',
+    clearPlane: 'Kalibrasyonu sıfırla',
+    finish: 'Kalibrasyonu tamamla',
+    fieldWidth: 'Genişlik AB (cm)',
+    fieldLength: 'Uzunluk AD (cm)',
+    incorrect:
+      'Köşeler çok yakın veya sırası hatalı. Sol üstten başlayıp saat yönünde ilerleyin.',
+    invalidDimensions: 'Her iki ölçüye de sıfırdan büyük bir sayı girin.',
+    calibrated: 'Zemin kalibre edildi',
+    fixCamera: 'Kamerayı oynatırsanız kalibrasyonu yenileyin.',
+    estimate: 'Zemin ölçümü · Tahmini',
+    needPlane:
+      'Mesafe ve hız için Kalibrasyon sekmesinde test alanını tanımlayın.',
+    needWheels:
+      'Ölçüm için iki tekerleğin de alan içinde görünmesi gerekir. Kesintiden sonra yeni rota başlar.',
+    floorTurn: 'Zeminde net dönüş (+ sol)',
+    duration: 'Hareket süresi',
+    speed: 'Anlık hız',
+    reliability: 'Görsel takip',
+    evidence: [
+      'Yalnızca gövde',
+      'Gövde ve bir tekerlek',
+      'Gövde ve iki tekerlek',
+    ],
+    limitGround:
+      'Konum, sarı tekerleklerin alt kenarlarından tahmin edilir. Perspektif, gölge ve örtülme ölçümü etkileyebilir.',
+    following: 'Sarı çerçeve robotu, turkuaz çizgi izlenen rotayı gösterir.',
     setFront: 'Ön yönü seç',
     frontHint: 'Görüntüde robotun merkezinden önüne doğru bir noktaya dokunun.',
     frontUnknown: 'İleri ve geri ayrımı için robotun ön yönünü seçin.',
@@ -327,35 +358,120 @@ export const tr = {
     select: 'Görevi seç',
     selected: 'Seçili görev',
     start: 'Testi Başlat',
-    unavailable: 'Otomatik değerlendirme henüz kullanılamıyor.',
+    setup: 'Görevi seçip kamera ve bağlantıyı kontrol edin.',
+    end: 'Testi bitir',
+    elapsed: 'Geçen süre',
+    direction: 'Beklenen yön',
+    needRobot:
+      'Önce Bağlantı sekmesinde robota bağlanın veya simülasyonu açın.',
+    needCamera: 'Başlamak için robot kamera görüntüsünde takip edilmelidir.',
+    needGround: 'Zemini kalibre edin. İki tekerlek görünürken ön yönü seçin.',
+    needCharge: 'Şarj bilgisi alınamıyor. Şarj başlangıcı doğrulanamaz.',
+    rehearse: 'Deney provası',
+    rehearsalHint:
+      'Kamera ve robot kullanmadan dört görevi örnek verilerle sınayın. Provalar rapor geçmişine kaydedilmez.',
+    normal: 'Normal akış',
+    fault: 'Hatalı akış',
+    briefParcel: {
+      visible: 'Kutu görüldü',
+      missing: 'Kutu belirsiz',
+      unselected: 'Kutu seçilmedi',
+    },
+    mark: { parcel: 'İlaç kutusu', dock: 'İstasyon', target: 'Hedef' },
+    parcel: {
+      unselected:
+        'Kutu seçilmedi. Kutu takibi için robot dururken kutunun ayırt edici bölümünü işaretleyin.',
+      visible: 'Kutu görüntüsü eşleşiyor',
+      missing: 'Kutu görüntüsü doğrulanamıyor',
+    },
+    first: 'Alanı belirlemek için görüntüde ilk köşeye dokunun.',
+    second: 'Şimdi çapraz köşeye dokunun.',
+    clear: 'Alanları temizle',
+    invalid:
+      'Seçim geçersiz. Ayrı zemin alanları veya kutu üzerinde belirgin bir desen seçin.',
+    needDock:
+      'Kamerada görev alanlarını işaretleyin. İki tekerlek görünürken istasyonun dışında başlayın.',
+    passed: 'Başarılı',
+    verified: 'Kayıt bütünlüğü doğrulandı',
+    legacy: 'Eski kayıt · Bütünlük doğrulanamadı',
+    corrupt: 'Doğrulanamayan kayıtlar sonuç listesinden çıkarıldı.',
+    pdf: 'PDF oluştur',
+    csv: 'CSV indir',
+    exportError: 'Dışa aktarılamadı.',
+    prev: 'Önceki kare',
+    next: 'Sonraki kare',
+    noImages: 'Görüntü kaydı yok.',
+    dockTime: 'İstasyonda duruş',
+    waitTime: 'Hedefte 5 saniye tamamlandı',
+    delay: 'Şarja geçiş süresi',
+    timing:
+      'Kamera kareleri ve ölçümler zaman damgasıyla bu cihazda saklanır. Sekmeden çıkarsanız deney kesilir.',
+    running: 'Deney sürüyor',
+    wifi: 'Robot · Wi-Fi',
+    gap: 'Ölçüm kesintisi kaydedildi.',
+    saved: 'Raporlar sekmesinden inceleyebilirsiniz.',
+    saving: 'Rapor kaydediliyor…',
+    saveError: 'Yerel rapor kaydında hata oluştu. Kayıtlar eksik olabilir.',
+    failed: 'Başarısız',
+    unknown: 'Doğrulanamadı',
+    partial: 'Ölçüt sağlandı · Ek doğrulama gerekli',
+    observations: 'Zaman damgalı gözlem',
+    details: 'Ölçümleri göster',
+    hide: 'Ölçümleri gizle',
+    reasons: {
+      dropped: 'Kutu düşmesi bildirildi.',
+      assisted: 'Dengeyi etkileyen müdahale bildirildi.',
+      contact: 'Gövdenin zemine teması bildirildi.',
+      wait: 'Hedefe hareket ve 5 saniyelik kesintisiz bekleme doğrulanamadı.',
+      late: 'Yanaşmadan 5 saniye sonra şarj henüz başlamamıştı.',
+      battery: 'Şarj geçişi gözlendi ancak batarya seviyesi eksik.',
+      chargeUnknown:
+        'Yanaşma sonrasında 5 saniye içinde şarj başlangıcı doğrulanamadı.',
+      charged: 'İstasyonda duruş ve 5 saniye içinde şarja geçiş gözlendi.',
+      completed:
+        'Kutu takibi, hedefte bekleme ve istasyonda şarja geçiş gözlendi.',
+      fallen: 'Robot yatık sinyali verdi.',
+      aborted: 'Deney tamamlanmadan kesildi.',
+      gap: 'Kamera veya telemetri ölçümleri eksik.',
+      short: '30 saniyelik denge süresi tamamlanmadı.',
+      tolerance:
+        'Süre ±2 saniye tolerans aralığında. Jüri kronometresiyle doğrulama gerekir.',
+      unstable: 'Kesintisiz sabit duruş doğrulanamadı.',
+      hold: '30 saniye sabit duruş gözlendi.',
+      wrongDirection: 'Seçilen yönün tersine hareket algılandı.',
+      unclear: 'Hareket yönü doğrulanamadı.',
+      travel: 'Yön ve yol ölçütü sağlandı.',
+      range: 'İzlenen yol 80–120 cm aralığının dışında.',
+      docking:
+        'İstasyona doğru yanaşma anı belirlenemediğinden 5 saniyelik şarj koşulu doğrulanamadı.',
+      box: 'Kutunun taşınması, hedefte bekleme ve otonom şarj zinciri doğrulanamadı.',
+    },
     noRecord: 'Bu seçim test başlatmaz ve sonuç kaydı oluşturmaz.',
     tasks: {
       'static-balance': {
         title: 'Statik Denge',
         description:
           'Robotun sabit konumda dengesini koruma davranışını inceleyin.',
-        detail:
-          'Eğim verisi ve zaman damgalı gözlemler ile denge davranışı değerlendirilir.',
+        detail: 'Robotun 30 saniye sabit dengede kalması izlenir.',
       },
       'robot-guidance': {
         title: 'Robot Yönlendirme',
         description:
           'Eldiven komutlarıyla yönlendirilen robotun hareketini gözlemleyin.',
         detail:
-          'Hareket yönü ve konum değişimi kamera gözlemlerinden değerlendirilir. Bu uygulama robotu sürmez.',
+          'Seçilen yönde 80–120 cm hareketi kamerayla ölçün. Robotu eldivenle yönlendirin.',
       },
       charging: {
         title: 'Şarj',
         description: 'İstasyona yanaşma ve şarjın başlama sürecini inceleyin.',
-        detail:
-          'Şarj bilgisi ve görsel kanıt birlikte kullanılır. Donanım bağlantısı gereklidir.',
+        detail: 'Doğru yanaşmadan sonraki 5 saniye içinde şarj başlamalıdır.',
       },
       'integrated-task': {
         title: 'Bütünleşik Görev',
         description:
           'Denge, yönlendirme ve şarj adımlarını bir arada değerlendirin.',
         detail:
-          'Birleşik görevin adımları ve kabul ölçütleri proje şartnamesine göre değerlendirilir.',
+          'Kutu taşınmalı, hedefte 5 saniye beklenmeli ve otonom şarj başlamalıdır.',
       },
     },
   },

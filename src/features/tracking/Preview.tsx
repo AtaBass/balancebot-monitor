@@ -4,11 +4,13 @@ import { requireOptionalNativeModule } from 'expo';
 import { rgbFrame, frameSize, type PreviewProps } from './silhouette';
 
 const sampler = requireOptionalNativeModule<{
+  jpegFrame?(photo: object, width: number, height: number): Promise<string>;
   sampleRGB(photo: object, width: number, height: number): Promise<number[]>;
 }>('RobotVision');
 
 export default function Preview({
   enabled,
+  recording,
   width,
   height,
   onFrame,
@@ -28,6 +30,7 @@ export default function Preview({
     const size = frameSize(width, height);
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
+    let captured = -Infinity;
     let failures = 0;
     async function next() {
       if (!active) return;
@@ -45,7 +48,23 @@ export default function Preview({
         try {
           if (!active) return;
           const pixels = await bridge.sampleRGB(photo, size.width, size.height);
-          if (active) onFrame(rgbFrame(size.width, size.height, pixels));
+          const image = rgbFrame(size.width, size.height, pixels);
+          if (
+            active &&
+            recording &&
+            bridge.jpegFrame &&
+            performance.now() - captured >= 240
+          ) {
+            try {
+              image.jpeg =
+                'data:image/jpeg;base64,' +
+                (await bridge.jpegFrame(photo, size.width, size.height));
+              captured = performance.now();
+            } catch {
+              image.jpeg = '';
+            }
+          }
+          if (active) onFrame(image);
           failures = 0;
         } finally {
           photo?.release();
@@ -65,7 +84,7 @@ export default function Preview({
       active = false;
       clearTimeout(timer);
     };
-  }, [enabled, ready, width, height, onFrame, onUnavailable]);
+  }, [enabled, recording, ready, width, height, onFrame, onUnavailable]);
   return (
     <CameraView
       ref={camera}

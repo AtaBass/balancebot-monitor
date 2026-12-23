@@ -91,8 +91,9 @@ choose Bağlantı → Robota bağlan. The default read-only endpoint is http://1
 Use a rebuilt native app for the local network configuration. Browser access
 depends on firmware CORS and browser network policies. See the hardware contract.
 
-Camera preview and interactive models are present. Physical device compatibility,
-tracking, evaluation, persistence and reports still require work.
+Tracking, task evaluation, timestamped evidence and local reports are available.
+See the [rehearsal and field guide](docs/deneyler.md) for supported inputs and
+limitations. Physical device compatibility and accuracy still require field tests.
 
 ## Development stages and documentation
 
